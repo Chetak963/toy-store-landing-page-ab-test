@@ -2,122 +2,125 @@
 
 ## Project Overview
 
-This project analyzes a landing page A/B test using the Toy Store E-Commerce Database.
+This project analyzes a landing page A/B test for an online toy store. It compares the original landing page (`/home`) with a new one (`/lander-1`) using **bounce rate**, the share of sessions that view only one page.
 
-The analysis compares two landing pages:
+**Tools:** SQL Server, Python (Pandas, Matplotlib), Power BI
 
-- **Control:** `home`
-- **Test:** `lander-1`
+## Business Question
 
-The main objective is to determine whether the test landing page performs better than the original landing page based on **bounce rate**.
+Does the new landing page `/lander-1` reduce bounce rate compared with the original `/home` page, and should the store adopt it?
 
+## Result in One Line
 
-## Business Objective
-
-Determine whether the `lander-1` landing page performs better than the `home` landing page.
-
-The primary metric used for evaluation is **bounce rate**.
-
-The analysis uses SQL Server to identify the A/B test traffic and calculate bounce rates, Python to test statistical significance, and Power BI to present the results.
-
-## Tools & Technologies
-
-- **SQL Server** — Data exploration and A/B test analysis
-- **Python** — Statistical analysis
-- **Pandas** — Data handling
-- **Matplotlib** — Data visualization
-- **Power BI** — Dashboard development
-- **Jupyter Notebook** — Analysis workflow
+On like-for-like traffic, `/lander-1` reduced bounce rate from **58.63% to 53.00%** (a drop of 5.63 percentage points, about 9.6% lower), and the difference is statistically significant. **Recommendation: adopt `/lander-1`.**
 
 ## Analysis Process
 
-<!-- ```text -->
-Raw CSV Data
-     ↓
-SQL Server
-     ↓
-Landing Page Identification
-     ↓
-Bounce Rate Calculation
-     ↓
-Python Statistical Analysis
-     ↓
-Power BI Dashboard
-     ↓
-Business Recommendation
+```text
+Raw CSV data
+     |
+     v
+SQL Server: identify each session's landing page
+     |
+     v
+SQL Server: calculate bounce rate (like-for-like traffic and period)
+     |
+     v
+Python: two-proportion z-test
+     |
+     v
+Power BI dashboard and business recommendation
+```
 
 ## A/B Test Setup
 
-| Group | Landing Page |
+| Group | Landing page |
 |---|---|
-| Control | `home` |
-| Test | `lander-1` |
+| Control | `/home` |
+| Test | `/lander-1` |
 
-The test period analyzed was from **June 19, 2012 to March 10, 2013**.
-
+**Comparison scope:** Google non-brand paid search traffic (`utm_source = gsearch`, `utm_campaign = nonbrand`), from **June 19, 2012 to July 29, 2012**, the period when both pages were receiving this traffic. Sessions are de-duplicated before joining.
 
 ## Key Results
 
-| Metric | `home` | `lander-1` |
+| Metric | `/home` (control) | `/lander-1` (test) |
 |---|---:|---:|
-| Sessions | 13,683 | 47,543 |
-| Bounced Sessions | 5,837 | 25,310 |
-| Bounce Rate | 42.66% | 53.24% |
+| Sessions | 2,328 | 2,381 |
+| Bounced sessions | 1,365 | 1,262 |
+| Bounce rate | 58.63% | 53.00% |
 
-The `lander-1` landing page had a **10.58 percentage-point higher bounce rate** than the `home` landing page.
+- **Difference:** `/lander-1` has a bounce rate **5.63 percentage points lower** (about 9.6% lower in relative terms).
+- **95% confidence interval for the difference:** about 2.8 to 8.5 percentage points.
 
 ## Statistical Significance
 
-A two-proportion z-test was used to determine whether the difference in bounce rates was statistically significant.
+A two-proportion z-test was used.
 
-- **Z-score:** approximately -21.81
-- **P-value:** effectively 0
+- **Null hypothesis:** the bounce rates are equal.
+- **Alternative hypothesis:** the bounce rates differ.
+- **Z-score:** about 3.89
+- **P-value:** about 0.0001
 - **Significance level (α):** 0.05
 
-Since the p-value is below the significance level, the difference in bounce rates is statistically significant.
+Since the p-value is below 0.05, the lower bounce rate of `/lander-1` is statistically significant.
+
+## Methodology Note: Comparing Like With Like
+
+A first pass compared every session from June 19, 2012 to March 10, 2013. It showed `/home` with a lower bounce rate (42.66%) than `/lander-1` (53.24%). That comparison was misleading for two reasons:
+
+1. **Different visitors.** Over that whole window, only about 17% of `/home` sessions were Google non-brand search (2,328 of about 13,700). The rest were direct visits (7,618, about 56%) and brand-search visits (about 3,770, about 27%). `/lander-1` received only non-brand paid search. Direct and brand visitors already know the store and bounce less (the non-Google-non-brand `/home` sessions bounced at about 39%, against 58.6% for Google non-brand).
+2. **Different time periods.** After the test ended in late July 2012, `/lander-1` kept receiving traffic for months while `/home` received almost none of this traffic.
+
+The final analysis therefore compares only Google non-brand traffic during the period when both pages were live. The two groups are also similar in size (2,328 and 2,381 sessions, a split of about 49% and 51%) and in device mix (about 76% desktop and 24% mobile in each group), which supports the comparison.
 
 ## Business Recommendation
 
-The `lander-1` landing page performed significantly worse than the original `home` landing page.
+Adopt `/lander-1` as the main landing page for paid non-brand search traffic. It reduced the bounce rate by about 5.6 percentage points, and the result is statistically significant.
 
-Its bounce rate was **53.24%**, compared with **42.66%** for `home`.
+## Limitations
 
-### Recommendation
-
-**Keep the `home` landing page and do not adopt `lander-1`.**
+- Bounce rate is only one metric. This analysis doesn't test whether `/lander-1` also improves orders or revenue, which should be checked before a full rollout.
+- Traffic was assigned by the store's own split, and the data doesn't show how randomization was done.
+- The result applies to Google non-brand paid search traffic, not to direct or brand traffic.
 
 ## Dashboard
 
-The Power BI dashboard summarizes the A/B test results, including bounce rates, the difference between the two landing pages, statistical significance, and the final business recommendation.
+The Power BI dashboard summarizes bounce rates for both pages, the difference, statistical significance and the recommendation.
 
 ![Landing Page A/B Test Dashboard](images/dashboard.png)
 
 ## Project Structure
 
-<!-- ```text -->
+```text
 Toy Store E-Commerce Database/
-│
-├── data/
-│   ├── website_sessions.csv
-│   ├── website_pageviews.csv
-│   ├── orders.csv
-│   ├── order_items.csv
-│   ├── order_item_refunds.csv
-│   └── products.csv
-│
-├── sql/
-│   └── 01_Landing_Page_AB_Test.sql
-│
-├── notebooks/
-│   └── 01_Landing_Page_AB_Test.ipynb
-│
-├── dashboard/
-│   └── Landing_Page_AB_Test.pbix
-│
-├── images/
-│   └── dashboard.png
-│
-├── README.md
-├── requirements.txt
-└── .gitignore
+|
+|-- data/
+|   |-- website_sessions.csv
+|   |-- website_pageviews.csv
+|   |-- orders.csv
+|   |-- order_items.csv
+|   |-- order_item_refunds.csv
+|   `-- products.csv
+|
+|-- sql/
+|   `-- 01_Landing_Page_AB_Test.sql
+|
+|-- notebooks/
+|   `-- 01_Landing_Page_AB_Test.ipynb
+|
+|-- dashboard/
+|   `-- Landing_Page_AB_Test.pbix
+|
+|-- images/
+|   `-- dashboard.png
+|
+|-- README.md
+|-- requirements.txt
+`-- .gitignore
+```
 
+## How to Run
+
+1. Load the CSV files into SQL Server and run `sql/01_Landing_Page_AB_Test.sql`.
+2. Open `notebooks/01_Landing_Page_AB_Test.ipynb`. The session and bounce counts from SQL are entered in the third code cell.
+3. Open `dashboard/Landing_Page_AB_Test.pbix` in Power BI Desktop.
