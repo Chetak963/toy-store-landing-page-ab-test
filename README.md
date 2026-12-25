@@ -121,6 +121,6 @@ Toy Store E-Commerce Database/
 
 ## How to Run
 
-1. Load the CSV files into SQL Server and run `sql/01_Landing_Page_AB_Test.sql`.
+1. Load the CSV files into SQL Server as tables named website_sessions and website_pageviews (one table per CSV, imported once), then run sql/01_Landing_Page_AB_Test.sql.
 2. Open `notebooks/01_Landing_Page_AB_Test.ipynb`. The session and bounce counts from SQL are entered in the third code cell.
 3. Open `dashboard/Landing_Page_AB_Test.pbix` in Power BI Desktop.
